@@ -4,15 +4,17 @@ import java.io.Serializable;
 import java.util.UUID;
 
 public class Message implements Serializable {
+
+    private static final long serialVersionUID = 1L;
     // 도메인 공통 필드
-    final UUID id;
-    final Long createdAt;
-    Long updatedAt;
+    private final UUID id;
+    private final Long createdAt;
+    private Long updatedAt;
 
     // Message 만의 필드
-    String content;
-    UUID channelId;
-    final UUID authorId;
+    private String content;
+    private UUID channelId;
+    private final UUID authorId;
 
     public Message(String content, UUID channelId, UUID userId){
         id = UUID.randomUUID();
@@ -44,14 +46,6 @@ public class Message implements Serializable {
 
     public UUID getAuthorId() {
         return authorId;
-    }
-
-    public void setContent(String content) {
-        this.content = content;
-    }
-
-    public void setChannelId(UUID channelId) {
-        this.channelId = channelId;
     }
 
     public void update(String content, UUID channelId){

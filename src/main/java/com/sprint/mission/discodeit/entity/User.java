@@ -8,14 +8,14 @@ public class User implements Serializable {
     private static final long serialVersionUID = 1L;
 
     // 도메인 공통 필드
-    final UUID id;
-    final Long createdAt;
-    Long updatedAt;
+    private final UUID id;
+    private final Long createdAt;
+    private Long updatedAt;
 
     // User 만의 필드
-    String userName;
-    String email;
-    String password;
+    private String userName;
+    private String email;
+    private String password;
 
     public User(String userName, String email, String password){
         id = UUID.randomUUID();
@@ -41,18 +41,6 @@ public class User implements Serializable {
         return userName;
     }
 
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public void setUserName(String userName) {
-        this.userName = userName;
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
-    }
-
     public String getEmail() {
         return email;
     }
@@ -74,7 +62,6 @@ public class User implements Serializable {
                 "id=" + id +
                 ", userName='" + userName +
                 "', email='" + email +
-                "', password='" + password +
                 "'}";
     }
 }
