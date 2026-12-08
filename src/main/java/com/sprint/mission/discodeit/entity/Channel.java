@@ -4,15 +4,17 @@ import java.io.Serializable;
 import java.util.UUID;
 
 public class Channel implements Serializable {
+
+    private static final long serialVersionUID = 1L;
     // 도메인 공통 필드
-    final UUID id;
-    final Long createdAt;
-    Long updatedAt;
+    private final UUID id;
+    private final Long createdAt;
+    private Long updatedAt;
 
     // Channel 만의 필드
-    ChannelType channelType;
-    String channelName;
-    String channelDesc;
+    private ChannelType channelType;
+    private String channelName;
+    private String channelDesc;
 
     public Channel(ChannelType channelType, String channelName, String channelDesc){
         id = UUID.randomUUID();
@@ -44,18 +46,6 @@ public class Channel implements Serializable {
 
     public String getChannelDesc() {
         return channelDesc;
-    }
-
-    public void setChannelType(ChannelType channelType) {
-        this.channelType = channelType;
-    }
-
-    public void setChannelName(String channelName) {
-        this.channelName = channelName;
-    }
-
-    public void setChannelDesc(String channelDesc) {
-        this.channelDesc = channelDesc;
     }
 
     public void update(ChannelType channelType, String channelName, String channelDesc){
