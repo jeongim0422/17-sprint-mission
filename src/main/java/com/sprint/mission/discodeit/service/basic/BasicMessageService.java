@@ -27,7 +27,7 @@ public class BasicMessageService implements MessageService {
         if (!userRepository.existsById(authorId)){
             throw new IllegalArgumentException("사용자 조회 실패: " + authorId);
         }
-        Message message = new Message(content, channelId, authorId);
+        Message message = new Message(content, channelId, authorId, List.of());
         return messageRepository.save(message);
     }
 

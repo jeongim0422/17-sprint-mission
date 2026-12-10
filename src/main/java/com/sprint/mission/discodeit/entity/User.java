@@ -21,18 +21,22 @@ public class User implements Serializable {
     private String email;
     private String password;
 
-    public User(String userName, String email, String password){
+    private UUID profileId;
+
+    public User(String userName, String email, String password, UUID profileId){
         id = UUID.randomUUID();
         createdAt = Instant.now();
         this.userName = userName;
         this.email = email;
         this.password = password;
+        this.profileId = profileId;
     }
 
-    public void update(String userName, String email, String password){
+    public void update(String userName, String email, String password, UUID profileId){
         this.userName = userName;
         this.email = email;
         this.password = password;
+        this.profileId = profileId;
         updatedAt = Instant.now();
     }
 

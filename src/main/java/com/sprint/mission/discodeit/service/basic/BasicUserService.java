@@ -22,7 +22,7 @@ public class BasicUserService implements UserService {
     @Override
     public User create(UserCreateRequest userRequest,
                        Optional<BinaryContentCreateRequest> binaryContent) {
-        User user = new User(userRequest.username(), userRequest.email(), userRequest.password());
+        User user = new User(userRequest.username(), userRequest.email(), userRequest.password(), null);
         return userRepository.save(user);
     }
 
@@ -40,7 +40,7 @@ public class BasicUserService implements UserService {
     @Override
     public User update(UUID userId, String userName, String email, String password) {
         User user = find(userId);
-        user.update(userName, email, password);
+        user.update(userName, email, password, null);
         return userRepository.save(user);
     }
 

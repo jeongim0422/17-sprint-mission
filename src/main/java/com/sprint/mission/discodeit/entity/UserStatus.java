@@ -2,12 +2,15 @@ package com.sprint.mission.discodeit.entity;
 
 import lombok.Getter;
 
+import java.io.Serializable;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 
 @Getter
-public class UserStatus {
+public class UserStatus implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     /*
     사용자 별 마지막으로 확인된 접속 시간을 표현
@@ -19,12 +22,23 @@ public class UserStatus {
     private final Instant createdAt;
     private Instant updatedAt;
 
+    // 누가 언제 마지막으로 접근했는지
     private final UUID userId;
+    private Instant lastActiveAt;
 
-    UserStatus(UUID userId){
+    UserStatus(UUID userId, Instant lastActiveAt){
         id = UUID.randomUUID();
         this.createdAt = Instant.now();
         this.userId = userId;
+        this.lastActiveAt = lastActiveAt;
+    }
+
+    public void update(Instant lastActiveAt){
+        if (lastActiveAt != null && !lastActiveAt.equals(this.lastActiveAt)){
+            this.lastActiveAt = lastActiveAt;
+            this.updatedAt = Instant.now();
+        }
+
     }
 
     public boolean isOnline(){
