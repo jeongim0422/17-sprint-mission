@@ -3,6 +3,7 @@ package com.sprint.mission.discodeit.entity;
 import lombok.Getter;
 
 import java.io.Serializable;
+import java.time.Instant;
 import java.util.UUID;
 
 @Getter
@@ -12,8 +13,8 @@ public class User implements Serializable {
 
     // 도메인 공통 필드
     private final UUID id;
-    private final Long createdAt;
-    private Long updatedAt;
+    private final Instant createdAt;
+    private Instant updatedAt;
 
     // User 만의 필드
     private String userName;
@@ -22,7 +23,7 @@ public class User implements Serializable {
 
     public User(String userName, String email, String password){
         id = UUID.randomUUID();
-        createdAt = System.currentTimeMillis();
+        createdAt = Instant.now();
         this.userName = userName;
         this.email = email;
         this.password = password;
@@ -32,7 +33,7 @@ public class User implements Serializable {
         this.userName = userName;
         this.email = email;
         this.password = password;
-        updatedAt = System.currentTimeMillis();
+        updatedAt = Instant.now();
     }
 
     @Override
