@@ -1,5 +1,7 @@
 package com.sprint.mission.discodeit.service.basic;
 
+import com.sprint.mission.discodeit.dto.BinaryContentCreateRequest;
+import com.sprint.mission.discodeit.dto.UserCreateRequest;
 import com.sprint.mission.discodeit.entity.User;
 import com.sprint.mission.discodeit.repository.UserRepository;
 import com.sprint.mission.discodeit.service.UserService;
@@ -7,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -17,8 +20,9 @@ public class BasicUserService implements UserService {
 
     // CRUD
     @Override
-    public User create(String userName, String email, String password) {
-        User user = new User(userName, email, password);
+    public User create(UserCreateRequest userRequest,
+                       Optional<BinaryContentCreateRequest> binaryContent) {
+        User user = new User(userRequest.username(), userRequest.email(), userRequest.password());
         return userRepository.save(user);
     }
 

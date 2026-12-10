@@ -1,5 +1,6 @@
 package com.sprint.mission.discodeit;
 
+import com.sprint.mission.discodeit.dto.UserCreateRequest;
 import com.sprint.mission.discodeit.entity.*;
 
 import com.sprint.mission.discodeit.service.ChannelService;
@@ -10,13 +11,15 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.ConfigurableApplicationContext;
 
-import java.util.UUID;
+import java.util.Optional;
 
 @SpringBootApplication
 public class DiscodeitApplication {
 
 	static User setupUser(UserService userService) {
-		User user = userService.create("woody", "woody@codeit.com", "woody1234");
+
+		UserCreateRequest userRequest = new UserCreateRequest("woody", "woody@codeit.com", "woody1234");
+		User user = userService.create(userRequest, Optional.empty());
 		return user;
 	}
 
@@ -44,9 +47,6 @@ public class DiscodeitApplication {
 		Channel channel = setupChannel(channelService);
 		// 테스트
 		messageCreateTest(messageService, channel, user);
-
-		UserStatus status = new UserStatus(UUID.randomUUID());
-		System.out.println("접속 테스트: "+status.isOnline());
 
 	}
 

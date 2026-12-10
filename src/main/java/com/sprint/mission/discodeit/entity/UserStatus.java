@@ -21,7 +21,7 @@ public class UserStatus {
 
     private final UUID userId;
 
-    public UserStatus(UUID userId){
+    UserStatus(UUID userId){
         id = UUID.randomUUID();
         this.createdAt = Instant.now();
         this.userId = userId;
