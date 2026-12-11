@@ -92,9 +92,15 @@ public class BasicUserService implements UserService {
             binaryContentRepository.deleteById(user.getProfileId());
         }
         user.update(request.userName(), request.email(), request.password(), profileId);
-        userRepository.save(user);
-        userStatusRepository.save(new UserStatus(userId, Instant.now()));
 
+        Optional<UserStatus> userStatus = userStatusRepository.findByUserId(userId);
+        if(userStatus.isPresent()){
+            userStatus.get().update(Instant.now());
+            userStatusRepository.save(userStatus.get());
+        }
+        else{
+            userStatusRepository.save(new UserStatus(userId, Instant.now()));
+        }
         return toDto(user);
     }
 
