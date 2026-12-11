@@ -26,7 +26,7 @@ public class UserStatus implements Serializable {
     private final UUID userId;
     private Instant lastActiveAt;
 
-    UserStatus(UUID userId, Instant lastActiveAt){
+    public UserStatus(UUID userId, Instant lastActiveAt){
         id = UUID.randomUUID();
         this.createdAt = Instant.now();
         this.userId = userId;

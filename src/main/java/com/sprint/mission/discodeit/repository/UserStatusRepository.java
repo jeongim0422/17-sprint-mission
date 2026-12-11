@@ -12,4 +12,6 @@ public interface UserStatusRepository {
     List<UserStatus> findAll();
     boolean existsById(UUID userStatusId);
     UserStatus deleteById(UUID userStatusId);
+    Optional<UserStatus> findByUserId(UUID userId);
+    void deleteByUserId(UUID userId);
 }

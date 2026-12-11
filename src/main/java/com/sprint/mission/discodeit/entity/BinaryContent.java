@@ -21,14 +21,15 @@ public class BinaryContent implements Serializable {
     private final UUID id;
     private final Instant createdAt;
 
-    private final UUID profileId;
-    private final List<UUID> attachmentIds;
+    String fileName;
+    byte[] bytes;
 
-    BinaryContent(UUID profileId, List<UUID> attachmentIds){
+
+    public BinaryContent(String fileName, String contentType, byte[] bytes){
         id = UUID.randomUUID();
         this.createdAt = Instant.now();
-        this.profileId = profileId;
-        this.attachmentIds = attachmentIds;
+        this.fileName = fileName;
+        this.bytes = bytes;
     }
 
 }

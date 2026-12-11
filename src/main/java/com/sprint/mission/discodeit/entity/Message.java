@@ -19,7 +19,7 @@ public class Message implements Serializable {
     // Message 만의 필드
     private String content;
     private UUID channelId;
-    private final UUID authorId;
+    private UUID authorId;
 
     private final List<UUID> attachmentIds;
 
@@ -28,7 +28,7 @@ public class Message implements Serializable {
         createdAt = Instant.now();
         this.content = content;
         this.channelId = channelId;
-        authorId = authorId;
+        this.authorId = authorId;
         this.attachmentIds = attachmentIds;
     }
 
