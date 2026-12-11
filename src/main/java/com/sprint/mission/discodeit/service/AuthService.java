@@ -8,5 +8,4 @@ import java.util.Optional;
 public interface AuthService {
 
     Optional<User> login(LoginRequest request);
-    Optional<User> findByUserName(String userName);
 }
