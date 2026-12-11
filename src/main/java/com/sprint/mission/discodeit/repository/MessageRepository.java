@@ -1,5 +1,6 @@
 package com.sprint.mission.discodeit.repository;
 
+import com.sprint.mission.discodeit.dto.ChannelDto;
 import com.sprint.mission.discodeit.entity.Message;
 
 import java.util.List;
@@ -13,4 +14,5 @@ public interface MessageRepository {
     List<Message> findAll();
     boolean existsById(UUID messageId);
     Message deleteById(UUID messageId);
+    List<Message> findAllByChannelId(UUID channelId);
 }

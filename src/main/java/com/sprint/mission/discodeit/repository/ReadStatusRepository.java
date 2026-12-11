@@ -11,6 +11,7 @@ public interface ReadStatusRepository {
     ReadStatus save(ReadStatus readStatus);
     Optional<ReadStatus> findById(UUID readStatusId);
     List<ReadStatus> findAll();
+    List<ReadStatus> findAllByChannelId(UUID channelId);
     boolean existsById(UUID readStatusId);
     ReadStatus deleteById(UUID readStatusId);
 

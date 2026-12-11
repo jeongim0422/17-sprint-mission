@@ -1,5 +1,6 @@
 package com.sprint.mission.discodeit.repository.file;
 
+import com.sprint.mission.discodeit.dto.ChannelDto;
 import com.sprint.mission.discodeit.entity.Message;
 import com.sprint.mission.discodeit.repository.MessageRepository;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -70,5 +71,10 @@ public class FileMessageRepository implements MessageRepository {
         Message message = data.remove(messageId);
         write(data);
         return message;
+    }
+
+    @Override
+    public List<Message> findAllByChannelId(UUID channelId) {
+        return List.of();
     }
 }

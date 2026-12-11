@@ -25,7 +25,7 @@ public class ReadStatus implements Serializable {
     private final UUID channelId;
     private Instant lastReadAt;
 
-    ReadStatus(UUID userId, UUID channelId, Instant lastReadAt){
+    public ReadStatus(UUID userId, UUID channelId, Instant lastReadAt){
         id = UUID.randomUUID();
         this.createdAt = Instant.now();
         this.userId = userId;

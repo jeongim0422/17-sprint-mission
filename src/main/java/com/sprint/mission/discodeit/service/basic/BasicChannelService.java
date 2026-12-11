@@ -1,51 +1,91 @@
 package com.sprint.mission.discodeit.service.basic;
 
+import com.sprint.mission.discodeit.dto.*;
 import com.sprint.mission.discodeit.entity.Channel;
 import com.sprint.mission.discodeit.entity.ChannelType;
+import com.sprint.mission.discodeit.entity.Message;
+import com.sprint.mission.discodeit.entity.ReadStatus;
 import com.sprint.mission.discodeit.repository.ChannelRepository;
+import com.sprint.mission.discodeit.repository.MessageRepository;
+import com.sprint.mission.discodeit.repository.ReadStatusRepository;
 import com.sprint.mission.discodeit.service.ChannelService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-import java.util.UUID;
+import java.time.Instant;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
 public class BasicChannelService implements ChannelService {
 
     private final ChannelRepository channelRepository;
+    private final ReadStatusRepository readStatusRepository;
+    private final MessageRepository messageRepository;
 
     @Override
-    public Channel create(ChannelType channelType, String channelName, String channelDesc) {
-        Channel channel = new Channel(channelType, channelName, channelDesc);
+    public ChannelDto createPublic(PublicChannelCreateRequest request) {
 
-        return channelRepository.save(channel);
+        Channel channel = channelRepository.save(new Channel(ChannelType.PUBLIC,
+                request.channelName(), request.desc()));
+        return toDto(channel);
+    }
+    @Override
+    public ChannelDto createPrivate(PrivateChannelCreateRequest request) {
+
+        // 비공개 채널이라 이름, 설명 없음
+        Channel channel = channelRepository.save(new Channel(ChannelType.PRIVATE,
+                null, null));
+
+        // 비공개 채널의 모든 참가자들 정보를 담아 하나씩 저장
+        for(UUID userId : request.participantIds()){
+            readStatusRepository.save(new ReadStatus(userId, channel.getId(), channel.getCreatedAt()));
+        }
+        return toDto(channel);
     }
 
     @Override
-    public Channel find(UUID channelId) {
-        return channelRepository.findById(channelId)
-                .orElseThrow(() -> new IllegalArgumentException("채널을 찾을 수 없습니다. id=" + channelId));
-
+    public ChannelDto find(UUID channelId) {
+        return toDto(findChannel(channelId));
     }
 
     @Override
-    public List<Channel> findAll() {
-        return channelRepository.findAll();
+    public List<ChannelDto> findAllByUserId(UUID userId){
+        throw new UnsupportedOperationException("아직 만들지 않았습니다.");
     }
 
     @Override
-    public Channel update(UUID channelId, ChannelType channelType, String channelName, String channelDesc) {
-        Channel channel = find(channelId);
-        channel.update(channelType, channelName, channelDesc);
-        return channelRepository.save(channel);
+    public ChannelDto update(UUID channelId, PublicChannelUpdateRequest request) {
+        throw new UnsupportedOperationException("아직 만들지 않았습니다.");
     }
 
     @Override
     public void delete(UUID channelId) {
-        Channel channel = channelRepository.deleteById(channelId);
-        if (channel == null)
-            throw new IllegalArgumentException("채널을 찾을 수 없습니다. id=" + channelId);
+        throw new UnsupportedOperationException("아직 만들지 않았습니다.");
+
+    }
+
+    @Override
+    public Channel findChannel(UUID channelId){
+        return channelRepository.findById(channelId)
+                .orElseThrow(() -> new NoSuchElementException("채널을 찾을 수 없습니다. id=" + channelId));
+    }
+
+    public ChannelDto toDto(Channel channel){
+
+        Instant lastMessageAt = messageRepository.findAllByChannelId(channel.getId())
+                .stream()
+                .map(Message::getCreatedAt)
+                .max(Comparator.naturalOrder())
+                .orElse(null);
+
+        // 비공개 채널이라면 해당 채널의 ReadStatus 를 가진 사람이 곧 사용자임
+        List<UUID> participantIds = channel.getChannelType() == ChannelType.PRIVATE
+                ? readStatusRepository.findAllByChannelId(channel.getId()).stream()
+                  .map(ReadStatus::getUserId)
+                  .toList() : List.of();
+        return new ChannelDto(channel.getId(), channel.getChannelType(),
+                channel.getChannelName(), channel.getChannelDesc(),
+                participantIds, lastMessageAt);
     }
 }
