@@ -22,6 +22,7 @@ public class BinaryContent implements Serializable {
     private final Instant createdAt;
 
     String fileName;
+    String contentType;
     byte[] bytes;
 
 
@@ -29,6 +30,7 @@ public class BinaryContent implements Serializable {
         id = UUID.randomUUID();
         this.createdAt = Instant.now();
         this.fileName = fileName;
+        this.contentType = contentType;
         this.bytes = bytes;
     }
 

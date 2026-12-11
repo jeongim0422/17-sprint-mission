@@ -67,7 +67,35 @@ public class BasicUserService implements UserService {
     public UserDto update(UUID userId, UserUpdateRequest request,
                           Optional<BinaryContentCreateRequest> profile) {
 
-        throw new UnsupportedOperationException("아직 만들지 않았습니다.");
+        User user = findUser(userId);
+
+        Optional<User> sameNameUser = userRepository.findByUserName(request.userName());
+        Optional<User> sameEmailUser = userRepository.findByUserEmail(request.email());
+
+        // 같은 이름이 존재하고 && 타인이라면 -> 변경자의 이름과 변경하려는 이름이 다르다면
+        if (sameNameUser.isPresent() && !user.getUserName().equals(request.userName())){
+            throw new IllegalArgumentException("이미 있는 username입니다: " + request.userName());
+        }
+        // 같은 이메일이 존재하고 && 타인이라면 -> 변경자의 이메일과 변경하려는 이메일이 다르다면
+        if (sameEmailUser.isPresent() && !user.getEmail().equals(request.email())){
+            throw new IllegalArgumentException("이미 있는 email입니다: " + request.email());
+        }
+
+        UUID profileId = null;
+
+        if (profile.isPresent()){
+            BinaryContentCreateRequest p = profile.get();
+            profileId = binaryContentRepository.save(
+                    new BinaryContent(p.fileName(), p.contentType(), p.bytes())).getId();
+
+            // 새 프로필이 저장되었다면 이전 프로필 삭제
+            binaryContentRepository.deleteById(user.getProfileId());
+        }
+        user.update(request.userName(), request.email(), request.password(), profileId);
+        userRepository.save(user);
+        userStatusRepository.save(new UserStatus(userId, Instant.now()));
+
+        return toDto(user);
     }
 
     @Override
