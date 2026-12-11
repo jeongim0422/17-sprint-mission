@@ -13,4 +13,5 @@ public interface ReadStatusRepository {
     List<ReadStatus> findAll();
     boolean existsById(UUID readStatusId);
     ReadStatus deleteById(UUID readStatusId);
+
 }
