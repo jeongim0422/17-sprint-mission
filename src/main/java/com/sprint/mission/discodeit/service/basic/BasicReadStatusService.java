@@ -1,10 +1,8 @@
 package com.sprint.mission.discodeit.service.basic;
 
 import com.sprint.mission.discodeit.dto.ReadStatusCreateRequest;
-import com.sprint.mission.discodeit.entity.Channel;
+import com.sprint.mission.discodeit.dto.ReadStatusUpdateRequest;
 import com.sprint.mission.discodeit.entity.ReadStatus;
-import com.sprint.mission.discodeit.entity.User;
-import com.sprint.mission.discodeit.entity.UserStatus;
 import com.sprint.mission.discodeit.repository.ChannelRepository;
 import com.sprint.mission.discodeit.repository.ReadStatusRepository;
 import com.sprint.mission.discodeit.repository.UserRepository;
@@ -13,7 +11,6 @@ import com.sprint.mission.discodeit.service.ReadStatusService;
 import java.time.Instant;
 import java.util.List;
 import java.util.NoSuchElementException;
-import java.util.Optional;
 import java.util.UUID;
 
 public class BasicReadStatusService implements ReadStatusService {
@@ -34,14 +31,16 @@ public class BasicReadStatusService implements ReadStatusService {
         findAllByUserId(request.authorId()).stream()
                 .filter(status -> status.getChannelId().equals(request.channelId()))
                 .findFirst()
-                .ifPresent(status -> {throw new NoSuchElementException("이미 읽음 상태가 존재합니다.");});
+                .ifPresent(status -> {throw new IllegalArgumentException("읽음 상태가 이미 존재합니다.");});
+        ReadStatus readStatus = new ReadStatus(request.authorId(), request.channelId(), Instant.now());
 
-        return new ReadStatus(request.authorId(), request.channelId(), Instant.now());
+        return readStatusRepository.save(readStatus);
     }
 
     @Override
-    public void find(UUID id) {
-
+    public ReadStatus find(UUID id) {
+        return readStatusRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("읽음 상태가 없습니다. id=" + id));
     }
 
     @Override
@@ -52,13 +51,14 @@ public class BasicReadStatusService implements ReadStatusService {
     }
 
     @Override
-    public void update(ReadStatusCreateRequest request) {
-
+    public void update(UUID id, ReadStatusUpdateRequest request) {
+        find(id).update(request.lastReadAt());
     }
 
     @Override
     public void delete(UUID id) {
-
+        find(id);
+        readStatusRepository.deleteById(id);
     }
 
 }
