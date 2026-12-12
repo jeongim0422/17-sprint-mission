@@ -14,6 +14,9 @@ import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 import java.util.*;
+import java.util.stream.Stream;
+
+import static java.util.stream.Collectors.toList;
 
 @Service
 @RequiredArgsConstructor
@@ -51,7 +54,21 @@ public class BasicChannelService implements ChannelService {
 
     @Override
     public List<ChannelDto> findAllByUserId(UUID userId){
-        throw new UnsupportedOperationException("아직 만들지 않았습니다.");
+
+        // Public 채널을 모두 가져옴
+        List<Channel> publicChannels = channelRepository.findAll().stream()
+                .filter(channel -> channel.getChannelType() == ChannelType.PUBLIC)
+                .toList();
+        // 사용자의 ReadStatus 를 확인해 Private 채널을 가져옴
+        List<Channel> privateChannels = readStatusRepository.findAll().stream()
+                .filter(readStatus -> readStatus.getUserId().equals(userId))
+                .map(readStatus -> channelRepository.findById(readStatus.getChannelId()).get())
+                .filter(channel -> channel.getChannelType() == ChannelType.PRIVATE)
+                .toList();
+
+        return Stream.concat(publicChannels.stream(), privateChannels.stream())
+                .map(this::toDto)
+                .toList();
     }
 
     @Override

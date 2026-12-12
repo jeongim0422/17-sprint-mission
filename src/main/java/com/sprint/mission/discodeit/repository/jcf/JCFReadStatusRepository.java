@@ -29,6 +29,7 @@ public class JCFReadStatusRepository implements ReadStatusRepository {
         return List.of();
     }
 
+
     @Override
     public boolean existsById(UUID readStatusId) {
         return false;
