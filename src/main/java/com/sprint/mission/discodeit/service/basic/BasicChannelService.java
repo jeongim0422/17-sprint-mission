@@ -73,8 +73,7 @@ public class BasicChannelService implements ChannelService {
 
     @Override
     public ChannelDto update(UUID channelId, PublicChannelUpdateRequest request) {
-        Channel channel = channelRepository.findById(channelId)
-                .orElseThrow(() -> new NoSuchElementException("채널을 찾을 수 없습니다. id:" + channelId));
+        Channel channel = findChannel(channelId);
         if (channel.getChannelType() == ChannelType.PRIVATE){
             throw new IllegalArgumentException("비공개 채널은 변경할 수 없습니다.");
         }
@@ -86,8 +85,7 @@ public class BasicChannelService implements ChannelService {
     @Override
     public void delete(UUID channelId) {
         // 1. 채널 조회
-        channelRepository.findById(channelId)
-                .orElseThrow(() -> new NoSuchElementException("채널을 찾을 수 없습니다. id:" + channelId));
+        Channel channel = findChannel(channelId);
         // 2. 채널의 모든 메시지 삭제
         List<Message> messages = messageRepository.findAllByChannelId(channelId);
         for (Message message : messages){

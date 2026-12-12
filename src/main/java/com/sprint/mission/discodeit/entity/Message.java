@@ -32,9 +32,8 @@ public class Message implements Serializable {
         this.attachmentIds = attachmentIds;
     }
 
-    public void update(String content, UUID channelId){
+    public void update(String content){
         this.content = content;
-        this.channelId = channelId;
         updatedAt = Instant.now();
     }
 

@@ -3,8 +3,10 @@ package com.sprint.mission.discodeit.service.basic;
 import com.sprint.mission.discodeit.dto.BinaryContentCreateRequest;
 import com.sprint.mission.discodeit.dto.MessageCreateRequest;
 import com.sprint.mission.discodeit.dto.MessageDto;
+import com.sprint.mission.discodeit.dto.MessageUpdateRequest;
 import com.sprint.mission.discodeit.entity.BinaryContent;
 import com.sprint.mission.discodeit.entity.Message;
+import com.sprint.mission.discodeit.repository.BinaryContentRepository;
 import com.sprint.mission.discodeit.repository.ChannelRepository;
 import com.sprint.mission.discodeit.repository.MessageRepository;
 import com.sprint.mission.discodeit.repository.UserRepository;
@@ -21,6 +23,7 @@ public class BasicMessageService implements MessageService {
     private final MessageRepository messageRepository;
     private final ChannelRepository channelRepository;
     private final UserRepository userRepository;
+    private final BinaryContentRepository binaryContentRepository;
 
     @Override
     public MessageDto create(MessageCreateRequest request, List<BinaryContentCreateRequest> attachments) {
@@ -58,15 +61,26 @@ public class BasicMessageService implements MessageService {
     }
 
     @Override
-    public MessageDto update(UUID messageId, String content, UUID channelId) {
-        return null;
+    public MessageDto update(UUID messageId, MessageUpdateRequest request) {
+        Message message = findMessage(messageId);
+
+        message.update(request.content());
+        messageRepository.save(message);
+
+        return toDto(message);
     }
 
     @Override
     public void delete(UUID messageId) {
-        Message message = messageRepository.deleteById(messageId);
-        if (message == null)
-            throw new IllegalArgumentException("메시지를 찾을 수 없습니다. id=" + messageId);
+        // 1. 메시지 조회
+        Message message = findMessage(messageId);
+        // 2. 첨부 파일 리스트 조회 후 삭제
+        List<UUID> attachmentIds = message.getAttachmentIds();
+        for(UUID id : attachmentIds){
+            binaryContentRepository.deleteById(id);
+        }
+        // 3. 메시지 삭제
+        messageRepository.deleteById(messageId);
     }
 
     @Override
