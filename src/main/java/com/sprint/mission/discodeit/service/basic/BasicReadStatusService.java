@@ -1,30 +1,64 @@
 package com.sprint.mission.discodeit.service.basic;
 
+import com.sprint.mission.discodeit.dto.ReadStatusCreateRequest;
+import com.sprint.mission.discodeit.entity.Channel;
+import com.sprint.mission.discodeit.entity.ReadStatus;
+import com.sprint.mission.discodeit.entity.User;
+import com.sprint.mission.discodeit.entity.UserStatus;
+import com.sprint.mission.discodeit.repository.ChannelRepository;
+import com.sprint.mission.discodeit.repository.ReadStatusRepository;
+import com.sprint.mission.discodeit.repository.UserRepository;
 import com.sprint.mission.discodeit.service.ReadStatusService;
 
+import java.time.Instant;
+import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Optional;
+import java.util.UUID;
+
 public class BasicReadStatusService implements ReadStatusService {
+
+    ReadStatusRepository readStatusRepository;
+    UserRepository userRepository;
+    ChannelRepository channelRepository;
+
     @Override
-    public void create() {
+    public ReadStatus create(ReadStatusCreateRequest request) {
+        // 1. 사용자와 채널이 존재하는지 검증
+        userRepository.findById(request.authorId())
+                .orElseThrow(() -> new NoSuchElementException("사용자를 찾을 수 없습니다. id=" + request.authorId()));
+        channelRepository.findById(request.channelId())
+                .orElseThrow(() -> new NoSuchElementException("채널을 찾을 수 없습니다. id=" + request.channelId()));
+
+        // 2. 사용자의 UserStatus 가 이미 존재하는지 확인. 존재한다면 예외 발생
+        findAllByUserId(request.authorId()).stream()
+                .filter(status -> status.getChannelId().equals(request.channelId()))
+                .findFirst()
+                .ifPresent(status -> {throw new NoSuchElementException("이미 읽음 상태가 존재합니다.");});
+
+        return new ReadStatus(request.authorId(), request.channelId(), Instant.now());
+    }
+
+    @Override
+    public void find(UUID id) {
 
     }
 
     @Override
-    public void find() {
+    public List<ReadStatus> findAllByUserId(UUID userId) {
+        return readStatusRepository.findAll().stream()
+                .filter(status -> status.getUserId().equals(userId))
+                .toList();
+    }
+
+    @Override
+    public void update(ReadStatusCreateRequest request) {
 
     }
 
     @Override
-    public void findAllByUserId() {
+    public void delete(UUID id) {
 
     }
 
-    @Override
-    public void update() {
-
-    }
-
-    @Override
-    public void delete() {
-
-    }
 }
