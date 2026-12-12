@@ -12,10 +12,7 @@ import com.sprint.mission.discodeit.service.MessageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -49,24 +46,20 @@ public class BasicMessageService implements MessageService {
     }
 
     @Override
-    public Message find(UUID messageId) {
-
-    return messageRepository.findById(messageId)
-                .orElseThrow(() -> new IllegalArgumentException("메시지를 찾을 수 없습니다. id=" + messageId));
+    public MessageDto find(UUID messageId) {
+        return toDto(findMessage(messageId));
     }
 
     @Override
-    public List<Message> findAll() {
-        return messageRepository.findAll();
+    public List<MessageDto> findAllByChannelId(UUID channelId) {
+        return messageRepository.findAllByChannelId(channelId).stream()
+                .map(this::toDto)
+                .toList();
     }
 
     @Override
-    public Message update(UUID messageId, String content, UUID channelId) {
-        Message message = find(messageId);
-        channelRepository.findById(channelId).orElseThrow(() ->
-                new IllegalArgumentException("채널을 찾을 수 없습니다. id=" + channelId));
-        message.update(content, channelId);
-        return messageRepository.save(message);
+    public MessageDto update(UUID messageId, String content, UUID channelId) {
+        return null;
     }
 
     @Override
@@ -74,6 +67,12 @@ public class BasicMessageService implements MessageService {
         Message message = messageRepository.deleteById(messageId);
         if (message == null)
             throw new IllegalArgumentException("메시지를 찾을 수 없습니다. id=" + messageId);
+    }
+
+    @Override
+    public Message findMessage(UUID messageId) {
+        return messageRepository.findById(messageId)
+                .orElseThrow(() -> new NoSuchElementException("메시지를 찾을 수 없습니다. id=" + messageId));
     }
 
     public MessageDto toDto(Message message){

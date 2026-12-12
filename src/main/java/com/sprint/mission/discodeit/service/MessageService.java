@@ -12,8 +12,9 @@ import java.util.UUID;
 
 public interface MessageService {
     MessageDto create(MessageCreateRequest request, List<BinaryContentCreateRequest> attachments);
-    Message find(UUID messageId);
-    List<Message> findAll();
-    Message update(UUID messageId, String content, UUID channelId);
+    MessageDto find(UUID messageId);
+    List<MessageDto> findAllByChannelId(UUID channelId);
+    MessageDto update(UUID messageId, String content, UUID channelId);
     void delete(UUID messageId);
+    Message findMessage(UUID messageId);
 }
