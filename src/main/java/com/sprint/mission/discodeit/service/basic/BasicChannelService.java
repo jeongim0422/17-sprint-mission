@@ -73,13 +73,33 @@ public class BasicChannelService implements ChannelService {
 
     @Override
     public ChannelDto update(UUID channelId, PublicChannelUpdateRequest request) {
-        throw new UnsupportedOperationException("아직 만들지 않았습니다.");
+        Channel channel = channelRepository.findById(channelId)
+                .orElseThrow(() -> new NoSuchElementException("채널을 찾을 수 없습니다. id:" + channelId));
+        if (channel.getChannelType() == ChannelType.PRIVATE){
+            throw new IllegalArgumentException("비공개 채널은 변경할 수 없습니다.");
+        }
+        channel.update(channel.getChannelType(), request.channelName(), request.desc());
+        channelRepository.save(channel);
+        return toDto(channel);
     }
 
     @Override
     public void delete(UUID channelId) {
-        throw new UnsupportedOperationException("아직 만들지 않았습니다.");
-
+        // 1. 채널 조회
+        channelRepository.findById(channelId)
+                .orElseThrow(() -> new NoSuchElementException("채널을 찾을 수 없습니다. id:" + channelId));
+        // 2. 채널의 모든 메시지 삭제
+        List<Message> messages = messageRepository.findAllByChannelId(channelId);
+        for (Message message : messages){
+            messageRepository.deleteById(message.getId());
+        }
+        // 3. 채널의 모든 ReadStatus 삭제
+        List<ReadStatus> readStatuses = readStatusRepository.findAllByChannelId(channelId);
+        for (ReadStatus status : readStatuses){
+            readStatusRepository.deleteById(status.getId());
+        }
+        // 4. 채널 삭제
+        channelRepository.deleteById(channelId);
     }
 
     @Override
